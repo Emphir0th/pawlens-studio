@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credits &amp; Architecture — PawLens Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="brand">
+        <img src="/logo.svg" alt="PawLens Studio" width="32" height="32" />
+        <div class="brand-text">
+          <strong>PawLens Studio</strong>
+          <span>Architecture &amp; Attributions · 技术架构与致谢</span>
+        </div>
+      </a>
+    </div>
+    <div class="topbar-right">
+      <a href="/" class="btn-primary btn-sm">← 返回工作台 · Back to Studio</a>
+    </div>
+  </header>
+
+  <main class="credits-shell">
+    <article class="panel-card credits-card">
+      <h1>PawLens Studio — Hybrid CV, Bioacoustic DSP &amp; Ethology Attribution</h1>
+      <p class="muted-note">Local-first pet expression, demeanor, and feline vocalization interpretation studio.</p>
+
+      <h2>1. Hybrid Architecture / 混合推理架构</h2>
+      <ul>
+        <li><strong>Zero Cold-Start UI Shell:</strong> Vanilla ES Modules + HTML5 Canvas + SVG Instruments + Web Speech API (`&lt; 150 KB` total UI payload; eliminates heavy 45 MB client WASM downloads).</li>
+        <li><strong>Server-Side Media Decode &amp; CV:</strong> FastAPI + Pillow + NumPy/SciPy + FFmpeg/FFprobe (`max_dim=960`, 10 facial landmarks, geometric sanity gates, eye aperture, mouth openness, valence × arousal quadrant, graceful `unclear` fallback).</li>
+        <li><strong>Feline Bioacoustic DSP (`R3`):</strong> 16 kHz mono PCM demux, STFT (`n_fft=1024, hop=256`), autocorrelation F0 (`75–1500 Hz`), harmonic-to-noise ratio (HNR), spectral centroid/flatness, `20–55 Hz` purr modulation envelope FFT, 13-band MFCC summary, and 9-class feline vocalization classification with non-feline &amp; silence guards.</li>
+        <li><strong>AI Enrichment Resiliency:</strong> Automatic fallback chain (`Cloud VLM` → `Local Ollama` → `Local CV+DSP` offline engine).</li>
+      </ul>
+
+      <h2>2. Ethology &amp; Bioacoustic References / 行为学与声学参考文献</h2>
+      <ul>
+        <li><strong>CatFACS &amp; DogFACS:</strong> Caeiro, C., Burrows, A., &amp; Waller, B. M. (2013/2017) — Facial Action Coding Systems for domestic cats and dogs.</li>
+        <li><strong>Feline Vocal Repertoire:</strong> Schötz, S., van de Weijer, J., &amp; Eklund, R. (2017–2019) — Melody and acoustic correlates in cat-human vocal communication (meow solicitation, purr, trill/chirp, chatter, hiss, yowl).</li>
+        <li><strong>Feline Purr Mechanics:</strong> Remmers, J. E., &amp; Gautier, H. (1972); Frazer Sissom, D. E., Rice, D. A., &amp; Peters, G. (1991) — 25–50 Hz laryngeal &amp; diaphragmatic modulation.</li>
+        <li><strong>Slow Blinking &amp; Affiliative Gaze:</strong> Humphrey, T. et al. (2020), <em>Scientific Reports</em> — Cat eye-narrowing movements in human-cat communication.</li>
+      </ul>
+
+      <h2>3. Open-Source Stack &amp; Disclaimers / 开源组件与免责声明</h2>
+      <ul>
+        <li>Built on FastAPI, Uvicorn, Pillow, NumPy, SciPy, and FFmpeg/FFprobe.</li>
+        <li><strong>Sample Media Attribution:</strong> Built-in cat and dog sample photos are sourced from Wikimedia Commons (see <code>scripts/build_fixtures.py</code> for exact Wikimedia file URLs and licenses); sample cat vocalization clips are synthetically generated for bioacoustic testing.</li>
+        <li><strong>Behavioral &amp; Veterinary Disclaimer:</strong> PawLens Studio provides ethology-informed behavioral and bioacoustic cues for enrichment and owner understanding. It is not a veterinary diagnostic tool; sudden vocalization changes, persistent yowling, or signs of pain warrant consultation with a licensed veterinarian.</li>
+      </ul>
+    </article>
+  </main>
+
+  <script>
+    try {
+      if (localStorage.getItem('pawlens_look') === 'cute') document.body.classList.add('cute');
+      if (localStorage.getItem('pawlens_theme') === 'light') document.body.classList.add('light');
+    } catch {}
+  </script>
+</body>
+</html>

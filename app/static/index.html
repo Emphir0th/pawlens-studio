@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawLens Studio — Pet Expression &amp; Cat Vocalization AI</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="brand">
+        <img id="brand-logo" src="/logo.svg" alt="PawLens Studio" width="34" height="34" />
+        <div class="brand-text">
+          <strong data-i18n="brand_title">PawLens Studio</strong>
+          <span data-i18n="brand_sub">宠物神态 · 猫语声学工作台</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Workspace Modes">
+        <button type="button" class="nav-tab active" data-tab="expression" data-i18n="tab_expression">表情解读 · Expression</button>
+        <button type="button" class="nav-tab" data-tab="audio" data-i18n="tab_audio">猫叫声解读 · Cat Audio</button>
+        <button type="button" class="nav-tab" data-tab="saved" data-i18n="tab_saved">我的收藏 · Saved</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <span id="ai-status-pill" class="status-pill" data-i18n="ai_checking">引擎检测中...</span>
+
+      <div class="lang-group" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="bi" data-i18n="lang_bi">双语 Bi</button>
+        <button type="button" class="lang-btn" data-lang="zh" data-i18n="lang_zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="en" data-i18n="lang_en">English</button>
+      </div>
+
+      <button type="button" id="btn-look" class="btn-ghost btn-sm">专业 Pro</button>
+      <button type="button" id="btn-theme" class="btn-ghost btn-sm">深色 Dark</button>
+      <button type="button" id="btn-help" class="btn-ghost btn-sm" data-i18n="btn_help">说明 · Help</button>
+      <a href="/credits.html" class="btn-ghost btn-sm" data-i18n="btn_credits">致谢 · Credits</a>
+      <button type="button" id="btn-top-upload" class="btn-primary btn-sm" data-i18n="btn_upload">上传 · Upload</button>
+      <input id="global-file-input" type="file" accept="image/*,video/*,audio/*,.heic,.heif,.avif,.mkv,.m4a,.flac,.ogg,.aac" hidden />
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <div id="error-banner" class="alert-banner" hidden></div>
+
+    <!-- Landing / Dropzone + Sample Gallery -->
+    <section id="start" class="landing-view">
+      <div class="hero-card">
+        <span class="hero-badge" data-i18n="hero_badge">零冷启动 · 本地优先 CV + 生物声学 DSP</span>
+        <h1 data-i18n="hero_title">读懂微表情与每一声猫叫 · Decode Every Look &amp; Meow</h1>
+        <p data-i18n="hero_desc">10 关键点神态分析 · Valence×Arousal 象限 · STFT 语谱与 F0 猫语解析 · Web Speech AI 拟声配音。</p>
+
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <div class="drop-icon">🐾</div>
+          <h2 data-i18n="drop_title">拖放照片 / 视频 / 猫叫声到此处 · Drop media here</h2>
+          <p class="drop-sub" data-i18n="drop_sub">Photo JPG/PNG/WebP/HEIC · Video ≤60s · Audio WAV/MP3/OGG/M4A/FLAC ≤120s</p>
+          <div class="drop-actions">
+            <button type="button" id="btn-pick-media" class="btn-primary" data-i18n="drop_pick_media">选择照片/视频 · Photo/Video</button>
+            <button type="button" id="btn-pick-audio" class="btn-secondary" data-i18n="drop_pick_audio">选择猫叫声 · Cat Audio</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="samples-section">
+        <div class="section-head">
+          <h2 data-i18n="samples_title">一键演示示例 · 1-Click Sample Gallery</h2>
+          <p data-i18n="samples_sub">点击任意示例立即运行完整 CV / 生物声学管线 · Click any sample to run immediately.</p>
+        </div>
+        <div id="sample-gallery" class="sample-grid">
+          <div class="muted-note" data-i18n="samples_loading">加载示例中...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Expression & Demeanor Workspace (R2) -->
+    <section id="workspace-expression" class="workspace-grid" hidden>
+      <div class="stage-col">
+        <div class="toolbar-card">
+          <div class="toolbar-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="toggle-labels" checked />
+              <span data-i18n="lbl_labels">标注 · Labels</span>
+            </label>
+            <label class="select-label">
+              <span data-i18n="lbl_species">物种 · Species</span>
+              <select id="species-select">
+                <option value="auto" data-i18n="species_auto">自动 Auto</option>
+                <option value="cat" data-i18n="species_cat">猫 Cat</option>
+                <option value="dog" data-i18n="species_dog">狗 Dog</option>
+              </select>
+            </label>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-expand" class="btn-ghost btn-sm" data-i18n="btn_expand">放大 · Expand</button>
+            <button type="button" id="btn-snapshot" class="btn-ghost btn-sm" data-i18n="btn_snapshot">导出图 · JPEG</button>
+            <button type="button" id="btn-save" class="btn-secondary btn-sm" data-i18n="btn_save">收藏 · Save</button>
+            <button type="button" id="btn-export-json" class="btn-ghost btn-sm" data-i18n="btn_export_json">JSON 报告</button>
+            <button type="button" id="btn-export-md" class="btn-ghost btn-sm" data-i18n="btn_export_md">MD 报告</button>
+            <button type="button" id="btn-new-file" class="btn-ghost btn-sm" data-i18n="btn_back_home">换文件 · New</button>
+          </div>
+        </div>
+
+        <div id="screen" class="media-screen">
+          <div id="media-loading" class="loading-overlay" hidden>
+            <div class="spinner"></div>
+            <span data-i18n="analyzing_media">正在抽帧解析神态与音轨...</span>
+          </div>
+          <img id="preview-img" alt="Pet analysis preview" hidden />
+          <video id="preview-video" playsinline hidden></video>
+          <canvas id="overlay-canvas"></canvas>
+          <div id="speech-bubble" class="speech-bubble" hidden></div>
+        </div>
+
+        <!-- Video Timeline + Embedded Cat Audio Card -->
+        <div id="timeline" class="timeline-card" hidden>
+          <div class="timeline-controls">
+            <button type="button" id="btn-video-play" class="btn-secondary btn-sm">▶</button>
+            <button type="button" id="btn-video-mute" class="btn-ghost btn-sm">🔊</button>
+            <input id="video-seek" type="range" min="0" max="100" step="0.5" value="0" aria-label="Seek video" />
+            <span id="video-time-label" class="mono-time">0.0s / 0.0s</span>
+          </div>
+
+          <div class="timeline-row">
+            <span class="row-label" data-i18n="tl_wave">音轨包络 · RMS</span>
+            <canvas id="timeline-wave-canvas" class="wave-canvas"></canvas>
+          </div>
+
+          <div class="timeline-row">
+            <span class="row-label" data-i18n="tl_keyframes">关键帧 · Keyframes</span>
+            <div id="timeline-keyframes" class="chip-row"></div>
+          </div>
+
+          <div class="timeline-row">
+            <span class="row-label" data-i18n="tl_events">情绪阶段 · Segments</span>
+            <div id="timeline-events" class="chip-row"></div>
+          </div>
+
+          <div id="embedded-audio-card" class="embedded-audio-card" hidden></div>
+        </div>
+      </div>
+
+      <aside id="expression-panel" class="side-panel">
+        <div id="unclear-card" class="unclear-banner" hidden>
+          <strong data-i18n="unclear_title">主体不清晰 · Subject Unclear</strong>
+          <p>Face landmarks were partially occluded or low-contrast; showing conservative confidence without fabricated anchors.</p>
+        </div>
+
+        <div class="panel-card mood-header-card">
+          <div id="mood-portrait" class="mood-portrait-wrap"></div>
+          <div class="mood-meta">
+            <h2 id="mood-title">—</h2>
+            <div class="badge-row">
+              <span id="species-badge" class="pill">—</span>
+              <span id="confidence-badge" class="pill pill-outline">—</span>
+              <span id="provider-badge" class="pill pill-muted">local_cv_dsp</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card voiceover-card">
+          <div class="card-head">
+            <h3 data-i18n="sec_voiceover">AI 配音 · Voiceover</h3>
+            <div class="voice-controls">
+              <div id="voice-eq" class="voice-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <button type="button" id="btn-voiceover" class="btn-primary btn-sm" data-i18n="btn_play_voice">播放 · Speak</button>
+            </div>
+          </div>
+          <blockquote id="voice-quote" class="voice-quote">—</blockquote>
+        </div>
+
+        <div class="panel-card">
+          <h3 data-i18n="sec_observations">观察依据 · Observations</h3>
+          <p id="expr-reason" class="panel-copy">—</p>
+          <h3 data-i18n="sec_meaning">社交语义 · Meaning</h3>
+          <p id="expr-meaning" class="panel-copy">—</p>
+          <h3 data-i18n="sec_reply">建议回应 · Owner Reply</h3>
+          <p id="expr-reply" class="panel-copy highlight-copy">—</p>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-head">
+            <h3 data-i18n="sec_context">场景校准与文献 · Context &amp; Evidence</h3>
+            <button type="button" id="btn-view-evidence" class="btn-ghost btn-sm" data-i18n="btn_view_evidence">行为学依据 · Citations</button>
+          </div>
+          <div class="context-row">
+            <label for="context-select" data-i18n="ctx_label">现场情境 · Context:</label>
+            <div class="context-inputs">
+              <select id="context-select"></select>
+              <button type="button" id="btn-apply-context" class="btn-secondary btn-sm" data-i18n="btn_apply_ctx">校准推演 · Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card instruments-card">
+          <h3 data-i18n="sec_instruments">专业仪表盘 · Pro Instruments</h3>
+          <div class="inst-two-col">
+            <div class="inst-box">
+              <span class="inst-title" data-i18n="inst_tilt">头倾角 · Head Tilt</span>
+              <svg id="tilt-dial-svg" viewBox="0 0 220 140" class="inst-svg"></svg>
+            </div>
+            <div class="inst-box">
+              <span class="inst-title" data-i18n="inst_va">效价×唤醒度 · V×A</span>
+              <svg id="va-quad-svg" viewBox="0 0 220 150" class="inst-svg"></svg>
+            </div>
+          </div>
+
+          <div class="inst-sub">
+            <span class="inst-title" data-i18n="inst_cues">线索权重 · Cues</span>
+            <div id="cue-bars" class="cue-bars-list"></div>
+          </div>
+
+          <div class="inst-sub">
+            <span class="inst-title" data-i18n="inst_crops">眼耳特写 · Crops</span>
+            <div class="crop-grid">
+              <canvas id="crop-ear-r" width="96" height="96" title="R Ear"></canvas>
+              <canvas id="crop-eye-r" width="96" height="96" title="R Eye"></canvas>
+              <canvas id="crop-eye-l" width="96" height="96" title="L Eye"></canvas>
+              <canvas id="crop-ear-l" width="96" height="96" title="L Ear"></canvas>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Cat Vocalization Studio (R3) -->
+    <section id="workspace-audio" class="audio-studio" hidden>
+      <div id="audio-alert" class="alert-banner" hidden></div>
+
+      <div class="audio-top-card">
+        <div>
+          <h2 data-i18n="audio_hero_title">猫叫声解读 · Cat Vocalization Studio</h2>
+          <p class="muted-note" data-i18n="audio_hero_sub">支持独立音频与视频自动抽音 · STFT 语谱 · F0 基频 · HNR · 20-55Hz 呼噜调制解析</p>
+        </div>
+        <div id="audio-dropzone" class="audio-drop-mini">
+          <button type="button" id="btn-audio-upload" class="btn-primary btn-sm" data-i18n="drop_pick_audio">选择猫叫声 · Cat Audio</button>
+          <input id="audio-file-input" type="file" accept="audio/*,video/*,.wav,.mp3,.ogg,.m4a,.flac,.aac,.mp4,.mov,.webm,.mkv" hidden />
+        </div>
+      </div>
+
+      <div id="audio-sample-chips" class="sample-chips-bar"></div>
+
+      <div id="audio-loading" class="loading-inline" hidden>
+        <div class="spinner"></div>
+        <span data-i18n="analyzing_audio">正在通过 FFmpeg 抽取并分析猫叫声频谱...</span>
+      </div>
+
+      <div id="audio-results-stage" class="workspace-grid" hidden>
+        <div class="stage-col">
+          <div class="panel-card">
+            <div class="card-head">
+              <h3 data-i18n="audio_viz_title">波形 · STFT 语谱热图 · F0 轮廓</h3>
+              <span id="audio-source-badge" class="pill pill-outline">—</span>
+            </div>
+            <div class="audio-player-bar">
+              <audio id="audio-player" controls></audio>
+              <video id="audio-video-player" controls playsinline class="audio-video-mini" hidden></video>
+            </div>
+            <canvas id="audio-viz-canvas" class="audio-viz-canvas"></canvas>
+          </div>
+
+          <div class="panel-card">
+            <h3 data-i18n="audio_segments_title">发声片段 · Vocal Bursts</h3>
+            <div id="audio-segments" class="chip-row"></div>
+          </div>
+
+          <div class="panel-card">
+            <h3 data-i18n="audio_telemetry_title">声学遥测 · Telemetry</h3>
+            <div id="audio-telemetry" class="telemetry-grid"></div>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-card">
+            <div class="badge-row">
+              <span id="audio-class-badge" class="pill">—</span>
+              <span id="audio-conf-badge" class="pill pill-outline">—</span>
+            </div>
+            <div class="audio-export-row">
+              <button type="button" id="btn-audio-save" class="btn-secondary btn-sm" data-i18n="btn_save">收藏 · Save</button>
+              <button type="button" id="btn-audio-export-json" class="btn-ghost btn-sm" data-i18n="btn_export_json">JSON 报告</button>
+              <button type="button" id="btn-audio-export-md" class="btn-ghost btn-sm" data-i18n="btn_export_md">MD 报告</button>
+            </div>
+          </div>
+
+          <div class="panel-card voiceover-card">
+            <div class="card-head">
+              <h3 data-i18n="sec_voiceover">AI 配音 · Voiceover</h3>
+              <div class="voice-controls">
+                <div id="audio-voice-eq" class="voice-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <button type="button" id="btn-audio-voiceover" class="btn-primary btn-sm" data-i18n="btn_play_voice">播放 · Speak</button>
+              </div>
+            </div>
+            <blockquote id="audio-voice-quote" class="voice-quote">—</blockquote>
+          </div>
+
+          <div class="panel-card">
+            <h3 data-i18n="audio_intent_title">情绪与意图 · Mood &amp; Intent</h3>
+            <div id="audio-mood-intent" class="panel-copy">—</div>
+            <h3 data-i18n="sec_reply">建议回应 · Owner Reply</h3>
+            <p id="audio-reply" class="panel-copy highlight-copy">—</p>
+          </div>
+
+          <div class="panel-card">
+            <h3 data-i18n="audio_cues_title">声学线索 · Acoustic Cues</h3>
+            <div id="audio-cues" class="audio-cues-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Saved Library -->
+    <section id="workspace-saved" class="saved-view" hidden>
+      <div class="section-head saved-head">
+        <h2 data-i18n="saved_title">我的收藏 · Saved Library</h2>
+        <button type="button" id="btn-clear-saved" class="btn-ghost btn-sm" data-i18n="saved_clear">清空 · Clear</button>
+      </div>
+      <div id="saved-grid" class="saved-grid"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modals -->
+  <dialog id="modal-expand" class="studio-dialog dialog-wide">
+    <div class="dialog-head">
+      <strong>PawLens Full View</strong>
+      <button type="button" class="btn-ghost btn-sm modal-close" data-i18n="modal_close">关闭 · Close</button>
+    </div>
+    <div class="expand-stage">
+      <img id="expand-img" alt="Expanded pet preview" hidden />
+      <video id="expand-video" controls playsinline hidden></video>
+      <canvas id="expand-canvas"></canvas>
+    </div>
+  </dialog>
+
+  <dialog id="modal-crop" class="studio-dialog">
+    <div class="dialog-head">
+      <strong id="crop-zoom-title">Feature Zoom</strong>
+      <button type="button" class="btn-ghost btn-sm modal-close" data-i18n="modal_close">关闭 · Close</button>
+    </div>
+    <div class="crop-modal-body">
+      <canvas id="crop-zoom-canvas" width="320" height="320"></canvas>
+    </div>
+  </dialog>
+
+  <dialog id="modal-evidence" class="studio-dialog">
+    <div class="dialog-head">
+      <strong data-i18n="btn_view_evidence">Ethology References</strong>
+      <button type="button" class="btn-ghost btn-sm modal-close" data-i18n="modal_close">关闭 · Close</button>
+    </div>
+    <div id="evidence-body" class="dialog-body"></div>
+  </dialog>
+
+  <dialog id="modal-help" class="studio-dialog">
+    <div class="dialog-head">
+      <strong data-i18n="btn_help">说明 · Help</strong>
+      <button type="button" class="btn-ghost btn-sm modal-close" data-i18n="modal_close">关闭 · Close</button>
+    </div>
+    <div class="dialog-body help-body">
+      <p><strong>1. Expression Studio:</strong> Upload cat/dog photos (JPG, PNG, WebP, AVIF, HEIC) or videos (MP4, MOV, WebM, AVI, MKV ≤60s). Use the <em>Species</em> dropdown to override Auto detection, toggle <em>Labels</em>, inspect <em>Pro Instruments</em>, or apply <em>Witness Context</em>.</p>
+      <p><strong>2. Cat Vocalization Studio:</strong> Upload standalone cat audio (WAV, MP3, OGG, M4A, FLAC, AAC) OR upload a cat video to automatically extract the audio track and visualize its STFT spectrogram, F0 pitch contour, HNR, and purr modulation.</p>
+      <p><strong>3. Privacy &amp; Offline Guarantee:</strong> All vision, acoustic DSP, and IndexedDB bookmarks run locally with zero external cloud lock-in.</p>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+{
+  "schema_version": "1.0.0",
+  "metadata": {
+    "assessment_id": "R1-PAWLENS-2026",
+    "reference_url": "https://pawlens-pet-mood.smart-rhino-9828.chatgpt.site/",
+    "inspected_via_proxy": true,
+    "pricing_baseline_date": "2026-Q4",
+    "pricing_baseline_note": "External cloud API prices reflect stated published 2025-2026 reference baselines (not live metered quotes) and are explicitly parameterized below."
+  },
+  "reference_inventory": {
+    "shell_assets_bytes": {
+      "/": 5666,
+      "/app.js": 14959,
+      "/analysis.js": 9405,
+      "/instruments.js": 5611,
+      "/draw.js": 8116,
+      "/evidence.js": 5342,
+      "/en.js": 418,
+      "/art.js": 4458,
+      "/vision.js": 8178,
+      "/meanings.js": 11888,
+      "/credits.html": 3409,
+      "/style.css": 22625,
+      "/logo.svg": 589,
+      "/cat.svg": 496
+    },
+    "notice_assets_bytes": {
+      "/notices/Apache-2.0.txt": 11358,
+      "/notices/cat.txt": 2635,
+      "/notices/dog.txt": 2880
+    },
+    "engine_assets_bytes": {
+      "/engine/core.js": 100158,
+      "/engine/utils.js": 1534,
+      "/engine/litert_wasm_internal.js": 278825,
+      "/engine/litert_wasm_internal.wasm": 11131135,
+      "/engine/litert_wasm_compat_internal.js": 279036,
+      "/engine/litert_wasm_compat_internal.wasm": 10948854,
+      "/engine/kind.tflite": 5434517,
+      "/engine/cat_face_localizer.tflite": 17230756,
+      "/engine/dog_face_localizer.tflite": 17268364,
+      "/engine/cat_face_landmarks_full.tflite": 11549508,
+      "/engine/dog_face_landmarks_full.tflite": 11549008
+    },
+    "aggregates": {
+      "shell_total_bytes": 101160,
+      "notices_total_bytes": 16873,
+      "wasm_simd_runtime_bytes": 11511652,
+      "wasm_simd_wire_gzip_bytes": 3107130,
+      "cat_models_total_bytes": 34214781,
+      "dog_models_total_bytes": 34251889,
+      "all_5_models_total_bytes": 63032153,
+      "first_visit_cat_uncompressed_bytes": 45827593,
+      "first_visit_dog_uncompressed_bytes": 45864701,
+      "first_visit_cat_wire_bytes": 37472484,
+      "both_species_engine_uncompressed_bytes": 74543805,
+      "full_origin_static_bytes": 85889728
+    },
+    "constraints_and_coverage": {
+      "max_file_bytes": 157286400,
+      "max_video_duration_s": 60.05,
+      "min_image_dim_px": 64,
+      "video_sample_fps": 4,
+      "audio_rms_max_bytes": 33554432,
+      "decode_timeout_ms": 18000,
+      "meanings_total_entries": 31,
+      "meanings_auto_photo_reachable": 4,
+      "meanings_auto_video_only": 3,
+      "meanings_dead_handgap_only": 2,
+      "meanings_owner_context_only": 10,
+      "meanings_orphaned_entries": 12,
+      "evidence_external_urls": 15,
+      "evidence_ethology_papers": 13,
+      "evidence_animalfacs_links": 2
+    }
+  },
+  "formulas": {
+    "client_wasm_ops_image": "O_img = (1 to 2)*classify + 1*localizer + 1*landmarks",
+    "client_wasm_ops_video": "O_vid(T) = (1 to 8)*classify + ceil(4*T)*(classify + localizer + landmarks)",
+    "cloud_vision_tokens_tiled": "N_vis(W,H) = 85 + 170 * ceil(W_scaled/512) * ceil(H_scaled/512)",
+    "cloud_vision_cost": "C_img = ((N_vis(W,H) + N_sys + N_prompt)/1e6)*P_in + (N_out/1e6)*P_out",
+    "cloud_video_frames": "F(T,r,F_max) = min(F_max, max(1, ceil(r*T)))",
+    "cloud_video_cost": "C_vid = F*C_frame + C_audio_demux(T)",
+    "local_dsp_cpu_ms": "T_cpu(D) = t_ffmpeg_overhead + k_dsp * D",
+    "cloud_audio_cost": "C_aud = ((ceil(T)*tau_aud + N_aud_prompt)/1e6)*P_aud_in + (N_aud_out/1e6)*P_aud_out",
+    "cloud_tts_cost": "C_tts = (L_chars / 1e6) * P_tts",
+    "cdn_egress_cost": "C_cdn = ((N_req * r_cold * B_wire) / 2^30) * P_cdn_gb"
+  },
+  "unit_cost_parameters": {
+    "vision": {
+      "system_tokens": 350,
+      "image_prompt_tokens": 180,
+      "image_output_tokens": 280,
+      "video_prompt_tokens": 260,
+      "video_output_tokens": 420,
+      "representative_photo_px": [
+        1280,
+        960
+      ],
+      "representative_photo_high_detail_vis_tokens": 765,
+      "representative_video_frame_px": [
+        1920,
+        1080
+      ],
+      "representative_video_frame_high_detail_vis_tokens": 1105,
+      "tiers": {
+        "gpt4o_high_detail": {
+          "input_per_1m_usd": 2.5,
+          "output_per_1m_usd": 10.0,
+          "vis_tokens_1280x960": 765
+        },
+        "gpt4o_low_detail": {
+          "input_per_1m_usd": 2.5,
+          "output_per_1m_usd": 10.0,
+          "vis_tokens_fixed": 85
+        },
+        "gpt4o_mini_high_detail": {
+          "input_per_1m_usd": 0.15,
+          "output_per_1m_usd": 0.6,
+          "vis_tokens_1280x960": 765
+        },
+        "gemini_flash_384_budget": {
+          "input_per_1m_usd": 0.15,
+          "output_per_1m_usd": 0.6,
+          "vis_tokens_fixed": 258
+        }
+      }
+    },
+    "video": {
+      "cloud_sample_fps": 1.0,
+      "pawlens_local_sample_fps": 4.0,
+      "cloud_frame_cap_fmax": 30,
+      "typical_clip_duration_s": 12.0,
+      "typical_cloud_frames_sampled": 12,
+      "typical_pawlens_local_frames_sampled": 48,
+      "audio_track_probability": 0.7,
+      "cloud_demux_worker_usd": 0.0001
+    },
+    "audio": {
+      "tier_a_local_dsp": {
+        "external_api_usd": 0.0,
+        "pcm_sample_rate_hz": 16000,
+        "pcm_bytes_per_sec": 32000,
+        "max_duration_s": 120,
+        "typical_duration_s": 8.0,
+        "stft_n_fft": 1024,
+        "stft_hop": 256,
+        "fixed_ffmpeg_overhead_ms": 85,
+        "dsp_cpu_ms_per_sec": 18,
+        "peak_ram_mb": 42
+      },
+      "tier_b_cloud_audio": {
+        "tokens_per_sec": 32,
+        "prompt_tokens": 220,
+        "output_tokens": 260,
+        "typical_duration_s": 8.0,
+        "flash_audio_in_per_1m_usd": 0.7,
+        "flash_audio_out_per_1m_usd": 0.6,
+        "flagship_audio_in_per_1m_usd": 2.5,
+        "flagship_audio_out_per_1m_usd": 10.0
+      }
+    },
+    "tts": {
+      "web_speech_api_usd": 0.0,
+      "avg_chars_per_voiceover": 140,
+      "cloud_tts_standard_per_1m_chars_usd": 15.0,
+      "cloud_tts_hd_per_1m_chars_usd": 30.0
+    },
+    "cdn_and_workload": {
+      "cdn_egress_usd_per_gb": 0.085,
+      "cold_visit_ratio": 0.25,
+      "pawlens_cold_wire_bytes": 37472484,
+      "pawlens_studio_ui_wire_bytes": 140000,
+      "cloud_ui_wire_bytes": 120000,
+      "workload_mix": {
+        "photo_share": 0.6,
+        "video_share": 0.25,
+        "standalone_audio_share": 0.15,
+        "tts_activation_share": 0.35,
+        "hybrid_cloud_vlm_escalation_share": 0.1
+      }
+    }
+  },
+  "unit_costs_usd": {
+    "image_gpt4o_high_detail": 0.006037,
+    "image_gpt4o_low_detail": 0.004337,
+    "image_gpt4o_mini_high_detail": 0.000362,
+    "image_gemini_flash_384": 0.000286,
+    "video_12s_1fps_flagship": 0.041822,
+    "video_12s_1fps_economy": 0.002808,
+    "audio_8s_local_dsp": 0.0,
+    "audio_8s_cloud_flash": 0.000489,
+    "audio_8s_cloud_flagship": 0.00379,
+    "tts_140chars_web_speech": 0.0,
+    "tts_140chars_cloud_standard": 0.0021,
+    "tts_140chars_cloud_hd": 0.0042,
+    "blended_req_cloud_flagship": 0.015381,
+    "blended_req_cloud_economy": 0.001728,
+    "blended_req_hybrid_local_only": 0.0,
+    "blended_req_hybrid_balanced": 3.1e-05
+  },
+  "monthly_tier_projections": [
+    {
+      "tier_id": "hobbyist_50",
+      "label": "Hobbyist",
+      "requests_per_month": 50,
+      "avg_cloud_tokens_per_req": 4779.1,
+      "monthly_cloud_tokens": 238955,
+      "architectures": {
+        "reference_static_wasm": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 0.436,
+          "cdn_cost_usd": 0.04,
+          "total_cost_usd": 0.04,
+          "cat_audio_supported": false,
+          "real_tts_supported": false
+        },
+        "cloud_only_flagship": {
+          "api_cost_usd": 0.77,
+          "cdn_egress_gb": 0.0014,
+          "cdn_cost_usd": 0.0,
+          "total_cost_usd": 0.77,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "cloud_only_economy": {
+          "api_cost_usd": 0.09,
+          "cdn_egress_gb": 0.0014,
+          "cdn_cost_usd": 0.0,
+          "total_cost_usd": 0.09,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "hybrid_local_only": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 0.0016,
+          "cdn_cost_usd": 0.0,
+          "total_cost_usd": 0.0,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "hybrid_balanced_10pct_vlm": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 0.0016,
+          "cdn_cost_usd": 0.0,
+          "total_cost_usd": 0.0,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        }
+      }
+    },
+    {
+      "tier_id": "household_500",
+      "label": "Active Household / Creator",
+      "requests_per_month": 500,
+      "avg_cloud_tokens_per_req": 4779.1,
+      "monthly_cloud_tokens": 2389550,
+      "architectures": {
+        "reference_static_wasm": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 4.362,
+          "cdn_cost_usd": 0.37,
+          "total_cost_usd": 0.37,
+          "cat_audio_supported": false,
+          "real_tts_supported": false
+        },
+        "cloud_only_flagship": {
+          "api_cost_usd": 7.69,
+          "cdn_egress_gb": 0.014,
+          "cdn_cost_usd": 0.0,
+          "total_cost_usd": 7.69,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "cloud_only_economy": {
+          "api_cost_usd": 0.86,
+          "cdn_egress_gb": 0.014,
+          "cdn_cost_usd": 0.0,
+          "total_cost_usd": 0.87,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "hybrid_local_only": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 0.0163,
+          "cdn_cost_usd": 0.0,
+          "total_cost_usd": 0.0,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "hybrid_balanced_10pct_vlm": {
+          "api_cost_usd": 0.02,
+          "cdn_egress_gb": 0.0163,
+          "cdn_cost_usd": 0.0,
+          "total_cost_usd": 0.02,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        }
+      }
+    },
+    {
+      "tier_id": "shelter_10k",
+      "label": "Shelter / Vet Clinic",
+      "requests_per_month": 10000,
+      "avg_cloud_tokens_per_req": 4779.1,
+      "monthly_cloud_tokens": 47791000,
+      "architectures": {
+        "reference_static_wasm": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 87.247,
+          "cdn_cost_usd": 7.42,
+          "total_cost_usd": 7.42,
+          "cat_audio_supported": false,
+          "real_tts_supported": false
+        },
+        "cloud_only_flagship": {
+          "api_cost_usd": 153.81,
+          "cdn_egress_gb": 0.2794,
+          "cdn_cost_usd": 0.02,
+          "total_cost_usd": 153.84,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "cloud_only_economy": {
+          "api_cost_usd": 17.28,
+          "cdn_egress_gb": 0.2794,
+          "cdn_cost_usd": 0.02,
+          "total_cost_usd": 17.3,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "hybrid_local_only": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 0.326,
+          "cdn_cost_usd": 0.03,
+          "total_cost_usd": 0.03,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "hybrid_balanced_10pct_vlm": {
+          "api_cost_usd": 0.31,
+          "cdn_egress_gb": 0.326,
+          "cdn_cost_usd": 0.03,
+          "total_cost_usd": 0.34,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        }
+      }
+    },
+    {
+      "tier_id": "viral_100k",
+      "label": "Viral Showcase",
+      "requests_per_month": 100000,
+      "avg_cloud_tokens_per_req": 4779.1,
+      "monthly_cloud_tokens": 477910000,
+      "architectures": {
+        "reference_static_wasm": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 872.474,
+          "cdn_cost_usd": 74.16,
+          "total_cost_usd": 74.16,
+          "cat_audio_supported": false,
+          "real_tts_supported": false
+        },
+        "cloud_only_flagship": {
+          "api_cost_usd": 1538.15,
+          "cdn_egress_gb": 2.794,
+          "cdn_cost_usd": 0.24,
+          "total_cost_usd": 1538.39,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "cloud_only_economy": {
+          "api_cost_usd": 172.76,
+          "cdn_egress_gb": 2.794,
+          "cdn_cost_usd": 0.24,
+          "total_cost_usd": 173.0,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "hybrid_local_only": {
+          "api_cost_usd": 0.0,
+          "cdn_egress_gb": 3.2596,
+          "cdn_cost_usd": 0.28,
+          "total_cost_usd": 0.28,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        },
+        "hybrid_balanced_10pct_vlm": {
+          "api_cost_usd": 3.08,
+          "cdn_egress_gb": 3.2596,
+          "cdn_cost_usd": 0.28,
+          "total_cost_usd": 3.36,
+          "cat_audio_supported": true,
+          "real_tts_supported": true
+        }
+      }
+    }
+  ],
+  "risks": [
+    {
+      "id": "R-01",
+      "title": "Browser Codec Fragmentation (HEIC/HEIF/MOV/AVIF)",
+      "severity": "high",
+      "impact": "PawLens fails client-side in Chrome/Firefox on Windows when decoding iPhone HEIC photos or H.265 MOV videos.",
+      "mitigation": "Server-side FFmpeg/FFprobe transcode and frame extraction pipeline with Pillow/FFmpeg fallback."
+    },
+    {
+      "id": "R-02",
+      "title": "45 MB Cold-Start WASM/TFLite Payload Abandonment",
+      "severity": "high",
+      "impact": "First-visit users download ~37.65 MB wire (~45.83 MB uncompressed) before first inference, risking mobile bounce and high metered CDN egress.",
+      "mitigation": "Thin <150 KB frontend UI shell backed by local Python CV/DSP engine (zero model weights sent to browser)."
+    },
+    {
+      "id": "R-03",
+      "title": "API 429 RPM/TPM Burst Exhaustion on Multi-Frame Videos",
+      "severity": "high",
+      "impact": "Sending 12-60 video frames (13k-70k+ tokens) in one burst triggers rate-limit HTTP 429 failures on Tier-1/2 cloud API keys.",
+      "mitigation": "Local 3-4 fps CV extraction runs offline; optional VLM escalation sends only top 1-3 keyframes + structured telemetry with 15s timeout and local fallback."
+    },
+    {
+      "id": "R-04",
+      "title": "Single-Frame Ambiguity, Dead Paths, and Anthropomorphism Risk",
+      "severity": "medium",
+      "impact": "Static photos collapse 27/31 PawLens mood rules; ear shape breeds (e.g. Scottish Fold) and camera zoom trigger false readings.",
+      "mitigation": "Multi-cue valence/arousal + confidence scoring, explicit unclear abstain state, species override, and ethological uncertainty disclaimers."
+    },
+    {
+      "id": "R-05",
+      "title": "Dog/Noise Audio False Positives & Overlapping Cat Vocalizations",
+      "severity": "medium",
+      "impact": "50/60 Hz mains hum or HVAC noise mimics 20-55 Hz purr; dog barks or ambient speech could be mislabeled as cat meows.",
+      "mitigation": "Species-aware gating (non_feline_track for dog video), -52 dBFS silent floor, HNR/F0 plausibility bounds, and unclear_vocalization fallback."
+    },
+    {
+      "id": "R-06",
+      "title": "System Drive (C:) Storage Bloat & Memory Exhaustion",
+      "severity": "high",
+      "impact": "Unpinned pip/HF/Ollama/Playwright caches or buffering 150 MB uploads in RAM exhaust system disk space or crash workers.",
+      "mitigation": "Pin all caches/venvs/tmp strictly to D:\\AI, stream uploads in 1 MB chunks, enforce 40 MP image cap and 1h orphan cleanup."
+    }
+  ]
+}
